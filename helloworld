@@ -1,0 +1,20 @@
+#![no_std] // Não usar a biblioteca padrão (std) do Rust, pois roda em Wasm.
+
+// Importando o kit da Stellar (Soroban SDK) e as ferramentas que serão utilizadas.
+use soroban_sdk::{contract, contractimpl, vec, Env, String, Vec};
+
+#[contract] // Atributo de macro: avisa o compilador que esta struct define um contrato.
+pub struct HelloContract; // Declarando a struct do contrato.
+
+#[contractimpl] // Atributo de macro: anuncia a implementação (lógica) do contrato.
+impl HelloContract {
+    // 1. Função pública chamada 'hello'.
+    // 2. Recebe 'env' (Ambiente) e 'to' (String). Deve retornar ('->') um Vetor de Strings (Vec<String>).
+    pub fn hello(env: Env, to: String) -> Vec<String> {
+        // 1. 'vec!': Macro para criar um Vetor.
+        // 2. '&env': Informa à macro para usar a memória gerenciada pelo Soroban.
+        // 3. 'String::from_str(...)': Forma correta de criar uma String do Soroban.
+        // 4. 'to': O argumento (do tipo String) que foi passado para a função.
+        vec![&env, String::from_str(&env, "Hello"), to]
+    }
+}
