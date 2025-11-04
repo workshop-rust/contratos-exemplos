@@ -1,0 +1,50 @@
+#![no_std] // Não usar a biblioteca padrão (std) do Rust.
+use soroban_sdk::{contract, contractimpl, log, symbol_short, Env, Symbol}; // Importando o kit da Stellar e as ferramentas que serão utilizadas.
+
+// Constante 'COUNTER' do tipo 'Symbol', usada como chave no armazenamento.
+const COUNTER: Symbol = symbol_short!("COUNTER");
+
+#[contract] // Atributo de macro que define o contrato.
+pub struct IncrementContract;
+
+#[contractimpl]
+impl IncrementContract {
+    /// 1. Função pública chamada 'increment'.
+    /// 2. Recebe 'env' (Ambiente) e deve retornar um inteiro 'u32'.
+    pub fn increment(env: Env) -> u32 {
+        // 3. Variável mutável 'count' (tipo u32). Acessa o armazenamento ('storage') da instância ('instance'), que é permanente.
+        // 4. Pega ('get') o valor de 'COUNTER'. Se não existir ('unwrap_or'), usa 0_u32 como padrão.
+        let mut count: u32 = env.storage().instance().get(&COUNTER).unwrap_or(0_u32); // CORRIGIDO: 0 -> 0_u32
+
+        // Mensagem de depuração (debug), para conseguir ver o valor no log.
+        log!(&env, "count: {}", count);
+
+        // Incrementa o contador.
+        count += 1;
+        
+        // Salva ('set') o novo valor de 'count' na chave 'COUNTER'.
+        env.storage().instance().set(&COUNTER, &count);
+        
+        // Estende o "Tempo de Vida" (TTL) do dado, para não ser arquivado.
+        env.storage().instance().extend_ttl(50, 100);
+        
+        // Retorno da função (o novo valor de 'count').
+        count
+    }
+
+    /// Função que lê e retorna o valor atual do contador.
+    pub fn get_count(env: Env) -> u32 {
+        // Acessa o armazenamento, pega o valor de COUNTER, ou retorna 0_u32 se não existir.
+        env.storage()
+            .instance()
+            .get(&COUNTER)
+            .unwrap_or(0_u32) // CORRIGIDO: 0 -> 0_u32
+    }
+
+    /// Função que reseta o contador para zero.
+    // Mesma lógica do 'set' anterior, mas define o valor para 0_u32.
+    pub fn reset(env: Env) {
+        env.storage().instance().set(&COUNTER, &0_u32); // CORRIGIDO: 0 -> 0_u32
+        env.storage().instance().extend_ttl(50, 100);
+    }
+}
